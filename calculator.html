@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Looma · Gibra calculator</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f5f4ed;--ink:#142f2b;--green:#046449;--line:#d5dbd3;--dim:#526860;--tint:#e3f2e8;--lime:#d5f47e;--mono:'SFMono-Regular',Consolas,'DejaVu Sans Mono',monospace;--glyph:'DejaVu Sans','Noto Sans Devanagari','Noto Sans CJK SC',sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Lato,system-ui,sans-serif}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;border-radius:10px;background:transparent;padding:9px 14px;font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ed8943;outline-offset:2px}
+button:disabled{opacity:.58;cursor:wait}
+button:active{transform:translateY(1px)}
+h1,h2,p{margin:0}
+main{width:min(1070px,94%);margin:auto;padding:24px 0 32px}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:0 0 18px;border-bottom:1px solid #bccac0}
+.logo{display:flex;align-items:center;gap:10px;font:700 29px/1 Georgia,serif;letter-spacing:-1px}
+.mode{background:#e6e9df;padding:4px;border-radius:12px;display:flex;gap:3px}
+.mode button{font-size:14px;padding:9px 18px;border-radius:9px;color:var(--dim)}
+.mode button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px #13362d1a}
+.mode button:hover{color:var(--green)}
+.intro{padding:22px 0}
+h1{font:500 clamp(29px,4vw,43px)/1.13 Georgia,serif;letter-spacing:-1.3px}
+.intro p{margin-top:7px;color:var(--dim)}
+.workspace{display:grid;grid-template-columns:minmax(310px,.87fr) minmax(0,1.18fr);align-items:start;gap:19px}
+.card{border-radius:20px;border:1px solid var(--line);background:#fff;min-width:0;overflow:hidden}
+.eyebrow{font:700 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:1px}
+.screen{background:#133a32;color:#fff;padding:20px 23px 16px}
+.screen .eyebrow{color:#bedbcc}
+.screen input{color:#f4fff8;width:100%;font:19px/1.5 var(--mono);padding:7px 0 6px;background:transparent;border:0;border-bottom:1px solid #447066;text-align:right;border-radius:0}
+.screen input::placeholder{color:#c5d8d2}
+.screen output{color:var(--lime);font:500 48px/1.22 var(--mono);display:block;text-align:right;overflow:auto;white-space:nowrap;padding-top:9px;min-height:68px}
+.screen output.long{font-size:28px;padding-top:22px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:16px}
+.keys button{font:600 21px/1.15 Lato,system-ui,sans-serif;padding:14px 5px;min-height:53px;background:#f2f4ef;border:1px solid #ecefe8}
+.keys .op{color:var(--green);background:#dff2e6;border-color:#d5eadf;font-size:24px}
+.keys .clear{background:#ffebd9;color:#9c3f0c;border-color:#fae5d4;font-size:17px}
+.keys button:hover{filter:brightness(.95)}
+.keys .equals,.primary{color:#fff;background:var(--green);border-color:var(--green)}
+.keys .equals:hover,.primary:hover{background:#024d39}
+kbd,code{font:13px/1.5 var(--mono)}
+.hint{font-size:13px;color:var(--dim);margin:0 18px 15px}
+#program{padding:16px}
+#program textarea{width:100%;resize:vertical;min-height:220px;display:block;border:0;border-radius:12px;background:#133a32;color:#e8ffd4;padding:15px 13px;font:14px/1.75 var(--mono);tab-size:4;margin:12px 0}
+#program .hint{margin:0}
+#programOut{white-space:pre-wrap;overflow-wrap:anywhere;display:block;font:19px/1.45 var(--mono);max-height:175px;overflow:auto;min-height:54px;padding:10px 0;color:var(--green)}
+#program .out{border-top:1px solid var(--line);margin-top:15px;padding-top:14px}
+#alert{background:#fff0e1;color:#8d350e;padding:14px 17px;overflow-wrap:anywhere;font-size:15px}
+.trace{padding:22px 24px}
+h2{font:700 22px/1.2 Lato,system-ui,sans-serif;letter-spacing:-.5px}
+#rerun{color:var(--green);background:var(--tint);display:flex;align-items:center;gap:7px;font-size:14px;padding:10px 14px}
+#rerun:hover{background:#c9ebd6}
+.dim{color:var(--dim);font-size:14px}
+#status{margin:9px 0 17px}
+.operations{border-top:1px solid var(--line);padding-top:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.operations select{border-radius:7px;background:#fff;border:1px solid #c7d1cb;max-width:100%;min-width:0;width:auto;font:14px var(--mono);padding:9px;flex:1}
+#formula{font:600 clamp(19px,2.1vw,25px)/1.4 var(--mono);overflow-wrap:anywhere;margin-top:13px}
+.instructions{margin:15px 0;background:#eff6ef;padding:16px;border-radius:13px}
+.instructions .eyebrow{color:var(--green)}
+#count{font-size:13px;color:var(--green);font-weight:bold}
+.glyph{font:19px/1.6 var(--glyph);overflow-wrap:anywhere}
+#word{margin-top:8px;color:#0a523f;word-spacing:6px;font-size:23px}
+#label{overflow-wrap:anywhere;font:12px/1.45 var(--mono);margin-top:9px;color:#375e50}
+#previous{padding-top:10px;border-top:1px solid #c7ddcc;margin-top:12px}
+#oldword{color:#50695d;word-spacing:5px;font-size:17px;margin-top:4px}
+#path{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 12px;font:18px/1.4 var(--glyph)}
+#path span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#path span+span::before{content:'→';color:#75978a;font:15px var(--glyph)}
+#path b{font-weight:400;padding:6px 9px;border-radius:7px;background:#f2f1ea}
+#path span:first-child b{background:#ffe8c6}
+#path span:last-child b{background:var(--lime)}
+#sourceBox{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+#sent{display:block;font:14px/1.6 var(--mono);margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto}
+footer{font-size:13px;color:var(--dim);margin:18px 2px 0}
+@media(max-width:820px){main{width:min(94%,590px);padding-top:16px}.workspace{grid-template-columns:1fr;gap:14px}.intro{padding:18px 0}.keys{gap:7px;padding:12px}.keys button{padding:10px 5px;min-height:47px}.screen{padding:14px 18px 11px}.screen output{font-size:40px;min-height:60px}.trace{padding:17px}}
+@media(max-width:440px){.mode button{padding:8px 10px;font-size:13px}.logo{font-size:24px;gap:5px}.logo svg{width:29px}header{padding-bottom:13px}.intro p{font-size:15px}.instructions{padding:12px}.flex{gap:7px}.operations{align-items:flex-start;flex-direction:column}.operations select{width:100%}.trace{padding:15px}#word{font-size:20px}#rerun{padding:8px 11px}}
+#count{overflow-wrap:anywhere;max-width:100%;font-variant-numeric:tabular-nums}
+#path,#word,#oldword{max-height:150px;overflow:auto}
+#loopOptions{border-top:1px solid var(--line);margin:0 16px;padding:14px 0 16px}
+#loopOptions select{border:1px solid var(--line);border-radius:7px;background:white;padding:5px 9px}
+#loopOptions p{font-size:13px;margin-top:7px}
+</style>
+</head>
+<body>
+<main>
+<header class="flex">
+  <div class="logo"><svg viewBox="0 0 40 36" width="39" height="36" fill="none" aria-hidden="true">
+    <path d="M4 6C22 6 18 30 36 30M4 30C22 30 18 6 36 6" stroke="#046449" stroke-width="6" stroke-linecap="round"/>
+    <path d="M4 18H36" stroke="#e47734" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="18" r="4" fill="#133a32"/>
+  </svg>Looma</div>
+  <nav class="mode" aria-label="Workspace"><button id="calcMode" aria-pressed="true">Calculator</button><button id="codeMode" aria-pressed="false">Program</button></nav>
+</header>
+<div class="intro">
+  <h1>Different paths, same answer.</h1>
+  <p>Run a calculation twice to compare the words that Gibra chooses for each operation.</p>
+</div>
+<div class="workspace">
+  <section class="card" aria-label="Looma workspace">
+    <div id="calculator">
+      <div class="screen">
+        <label class="eyebrow" for="expression">Expression</label>
+        <input id="expression" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="500" value="(12 + 9) × 2" placeholder="6 × 7">
+        <output id="answer" for="expression" aria-label="Result">…</output>
+      </div>
+      <div class="keys" id="keys">
+        <button class="clear" data-key="clear" aria-label="Clear">AC</button>
+        <button data-key="(">(</button><button data-key=")">)</button>
+        <button class="op" data-key="÷" aria-label="Divide">÷</button>
+        <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+        <button class="op" data-key="×" aria-label="Multiply">×</button>
+        <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+        <button class="op" data-key="−" aria-label="Subtract">−</button>
+        <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+        <button class="op" data-key="+" aria-label="Add">+</button>
+        <button data-key="0">0</button><button data-key=".">.</button>
+        <button data-key="erase" aria-label="Backspace">⌫</button>
+        <button class="equals" id="equals" data-key="run" aria-label="Calculate">=</button>
+      </div>
+      <p class="hint">Type an expression or use the keys. Press Enter to run.</p>
+    </div>
+    <div id="program" hidden>
+      <div class="flex"><label for="code" class="eyebrow">Looma source</label><button class="primary" id="runCode">Run program</button></div>
+      <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="8">def total(price, quantity):
+    return price * quantity
+
+print(total(6, 7))</textarea>
+      <p class="hint">Press Ctrl or ⌘ and Enter to run. Use print() to display a number.</p>
+      <div class="out"><label class="eyebrow" for="programOut">Output</label><output id="programOut" for="code"></output></div>
+    </div>
+    <div id="loopOptions">
+      <div class="flex">
+        <label for="loops" class="eyebrow">Extra loops per operation</label>
+        <select id="loops"><option value="0">None</option><option value="1">1 loop</option><option value="4">4 loops</option><option value="16">16 loops</option><option value="32">32 loops</option></select>
+      </div>
+      <p class="dim">Each loop adds five marks and returns to the start. Try increasing the number of possible words.</p>
+    </div>
+    <div id="alert" role="alert" hidden></div>
+  </section>
+  <section class="card trace" aria-label="Execution details">
+    <div class="flex"><h2>Gibra trace</h2>
+      <button id="rerun"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7a6.3 6.3 0 1 0 0 4M15 2v5h-5"/></svg>Run again</button>
+    </div>
+    <div id="status" class="dim" role="status">Running the example…</div>
+    <div id="details" hidden>
+      <div class="operations"><label class="eyebrow" for="which">Operation</label><select id="which"></select></div>
+      <div id="formula"></div>
+      <div class="instructions">
+        <div class="flex"><span class="eyebrow">Chosen word</span><span id="count"></span></div>
+        <div class="glyph" id="word"></div><div id="label"></div>
+        <div id="previous" hidden>
+          <div class="eyebrow" id="comparison"></div><div class="glyph" id="oldword"></div>
+        </div>
+      </div>
+      <div class="eyebrow">Path through the marks</div>
+      <div id="path"></div>
+      <p class="dim">The last mark selects the operation. Each new run can take a different path.</p>
+    </div>
+    <details style="margin-top:14px" id="digitDetails" hidden>
+      <summary style="cursor:pointer;color:var(--green);font-weight:bold" id="digitCalls"></summary>
+      <p class="dim" style="margin-top:8px" id="digitExample"></p>
+    </details>
+    <div id="sourceBox"><span class="eyebrow">Looma source</span><code id="sent"></code></div>
+  </section>
+</div>
+<footer>Looma chooses among equivalent Gibra words. A fresh draw can pick the same word again. Exact results with repeating decimals appear as fractions.</footer>
+<noscript>Enable JavaScript to use the calculator.</noscript>
+</main>
+<script>
+(() => {
+'use strict';
+const draw = {"marks":["\u25a12","7\u2299","\u092a\u25cc","\u03b1\u2301","5\u2218","\u53e3~","\u25cc\u6708","\u00b0\u03b7","\u30cf\u2299"],"rules":[[[2,4],[6],[8],[0],[3,4],[3],[5],[2,7,8],[8]],[[3,7],[8],[5,8],[6],[8],[2,5],[3,6],[8],[1]],[[7,6],[0],[7,8],[4,7,2],[3],[8],[7],[6,3,2],[6]],[[1,3],[5],[3],[3,0],[3],[3],[2],[5],[2]],[[5,3,4],[7],[3],[6],[3,8],[1,3],[2],[1],[0]],[[0],[5],[4],[2],[4],[5,4,7],[4],[4],[2,0]],[[3,0],[1,2,8],[6],[7],[6,0],[2],[5],[4],[1]],[[7],[4,7],[1,5],[7],[5],[5],[6],[6],[8,1]],[[8],[6,0,3],[6,4,3],[4],[1,8],[5,3],[7,4,8],[0,3],[4]]],"origin":8,"poolSize":1632,"sample":["8\u2299","5\u2299","\u223f\u53e3","\u03b1\u22c6","\u4e03\u22c6","\u306e\u2234","\u03b6\u00b7","\u22346","\u2014\u03bb","\u042f\u2312","\u00fe\u2234","\u2234\u3081","\u00b7\u6c34","\u018f\u2301","\u2301\u5c71","\u2014\u0414","\u018f\u25a1","5\u25a1","\u00fe\u223f","\u042f\u2299","3\u2301","\u2312\u03a6","\u22999","\u018f\u2218","\u25a18","\u2301\u304d","\u2218\u706b","\u018f\u2299"]};
+const book = {"depth":5,"stable":[{"word":"88333","outputs":[7,7,7,7,7,7,7,7,0]},{"word":"88836","outputs":[5,5,5,5,5,5,5,5,2]}],"coverage":[[132,49,345,544,251,358,147,162,73],[116,55,325,501,194,300,128,124,67],[93,62,251,390,184,272,139,154,59],[89,37,306,550,191,336,114,160,55],[73,37,247,426,184,284,87,110,38],[53,23,207,398,147,282,72,101,27],[120,65,313,512,238,364,158,164,90],[50,49,171,287,128,228,100,121,45],[130,60,322,498,224,356,166,159,109]],"opcodes":{"+":3,"-":5,"*":2,"/":4},"groups":{"3":["00075","00154","00522","00542","00735","00742","0075","00752","00754","00755","0154","01542","01544","01545","01642","02254","02642","03022","03235","03305","03842","04542","05105","05122","05134","05142","05162","05172","0522","05222","05224","05225","05264","05342","0542","05422","05424","05425","05464","05722","05842","07105","07172","07335","07342","0735","07352","07354","07355","0742","07422","07424","07425","07464","075","0752","07522","07524","07525","07535","0754","07542","07544","07545","0755","07552","07554","07555","07564","07584","07642","08022","08235","08305","08842","12542","13422","13522","13542","14642","15142","154","1542","15422","15424","15425","15435","1544","15442","15444","15445","1545","15452","15454","15455","15464","15484","16142","1642","16422","16424","16425","16464","22254","22454","2254","22542","22544","22545","22642","22722","23542","24542","26142","2642","26422","26424","26425","26464","3022","30222","30224","30225","30264","30842","31605","31705","32235","32335","32342","3235","32352","32354","32355","32435","32535","33035","33042","3305","33052","33054","33055","33205","33454","34522","34542","34742","35354","35542","36142","36435","36575","36805","37175","37305","37475","37542","37654","37775","38105","38275","38342","3842","38422","38424","38425","38464","38535","38875","40522","40542","41542","43254","43642","44542","45142","4542","45422","45424","45425","45464","47522","47542","48305","48354","48372","50354","50542","51035","51042","5105","51052","51054","51055","51105","51122","51134","51142","51162","51172","5122","51222","51224","51225","51264","51285","51315","5134","51342","51344","51345","5142","51422","51424","51425","51464","51485","5162","51622","51624","51625","51664","51685","5172","51722","51724","51725","51764","51785","51842","522","5222","52222","52224","52225","52235","5224","52242","52244","52245","5225","52252","52254","52255","52264","52284","52354","52615","5264","52642","52644","52645","52842","5342","53422","53424","53425","53464","542","5422","54222","54224","54225","54235","5424","54242","54244","54245","5425","54252","54254","54255","54264","54284","54354","54615","5464","54642","54644","54645","54842","56854","5722","57222","57224","57225","57264","57842","58154","5842","58422","58424","58425","58464","67542","71035","71042","7105","71052","71054","71055","71622","7172","71722","71724","71725","71764","71785","72522","72542","72742","73105","73172","73335","73342","7335","73352","73354","73355","7342","73422","73424","73425","73464","735","7352","73522","73524","73525","73535","7354","73542","73544","73545","7355","73552","73554","73555","73564","73584","73642","742","7422","74222","74224","74225","74235","7424","74242","74244","74245","7425","74252","74254","74255","74264","74284","74354","74615","7464","74642","74644","74645","74842","75","75105","75122","75134","75142","75162","75172","752","7522","75222","75224","75225","75235","7524","75242","75244","75245","7525","75252","75254","75255","75264","75284","75335","75342","7535","75352","75354","75355","754","7542","75422","75424","75425","75435","7544","75442","75444","75445","7545","75452","75454","75455","75464","75484","755","7552","75522","75524","75525","75535","7554","75542","75544","75545","7555","75552","75554","75555","75564","75584","75615","7564","75642","75644","75645","75705","75722","75734","75742","75762","75772","75815","7584","75842","75844","75845","76142","7642","76422","76424","76425","76464","78154","8022","80222","80224","80225","80264","80842","81605","81705","82235","82335","82342","8235","82352","82354","82355","82435","82535","83035","83042","8305","83052","83054","83055","83205","83454","84522","84542","84742","85354","85542","86142","86435","86575","86805","87175","87305","87475","87542","87654","87775","88105","88275","88342","8842","88422","88424","88425","88464","88535","88875"],"5":["00051","0051","00511","00751","00757","01351","01541","01547","03346","03451","04051","04751","04836","051","05106","0511","05111","05221","05227","05421","05427","05686","05816","07251","07351","07357","07421","07427","0751","07511","07521","07527","07541","07547","07551","07557","0757","07571","08346","08451","13351","1351","13511","15251","1541","15411","15421","15427","15441","15447","15451","15457","1547","15471","15551","15641","16421","16427","22351","22541","22547","23351","25451","26421","26427","30221","30227","30686","30816","31646","31746","32351","32357","33051","33057","33246","3346","33461","3451","34511","34886","35451","36034","36035","36251","36551","36846","37041","37051","37151","37346","37451","37751","38086","38146","38251","38421","38427","38851","4051","40511","43334","43335","43736","43836","44051","44751","44836","45421","45427","4751","47511","48151","48326","48334","48335","48346","4836","48361","48451","48836","51","51016","51036","51051","51057","5106","51061","511","51106","5111","51111","51214","51215","51221","51227","51236","51286","51316","51341","51347","51364","51365","51386","51414","51415","51421","51427","51436","51486","51614","51615","51621","51627","51636","51686","51714","51715","51721","51727","51736","51786","51816","5221","52211","52221","52227","52241","52247","52251","52257","5227","52271","52451","52616","52641","52647","52664","52665","52686","52816","53251","53421","53427","53551","5421","54211","54221","54227","54241","54247","54251","54257","5427","54271","54451","54616","54641","54647","54664","54665","54686","54816","56151","56251","56451","56641","5686","56861","57221","57227","57686","57736","57816","5816","58161","58251","58421","58427","58551","63334","63335","70451","71051","71057","71341","71714","71715","71721","71727","71736","71786","7251","72511","72886","73251","73351","73357","73421","73427","7351","73511","73521","73527","73541","73547","73551","73557","7357","73571","7421","74211","74221","74227","74241","74247","74251","74257","7427","74271","74451","74616","74641","74647","74664","74665","74686","74816","751","75106","7511","75111","7521","75211","75221","75227","75241","75247","75251","75257","7527","75271","75351","75357","7541","75411","75421","75427","75441","75447","75451","75457","7547","75471","7551","75511","75521","75527","75541","75547","75551","75557","7557","75571","75616","75641","75647","75664","75665","75686","757","75706","7571","75711","75816","75841","75847","75864","75865","75886","76421","76427","80221","80227","80686","80816","81646","81746","82351","82357","83051","83057","83246","8346","83461","8451","84511","84886","85451","86034","86035","86251","86551","86846","87041","87051","87151","87346","87451","87751","88086","88146","88251","88421","88427","88851"],"2":["00513","00526","00546","00746","00756","00758","01546","01548","01646","02646","03026","03846","04546","04835","05113","05126","0513","05146","05166","05176","05226","05228","0526","05346","05426","05428","0546","05726","05846","07176","07346","07356","07358","07426","07428","0746","07513","07526","07528","07546","07548","07556","07558","0756","07573","0758","07646","08026","08846","12546","13426","13513","13526","13546","14646","15146","15413","15426","15428","15446","15448","15456","15458","1546","15473","1548","16146","16426","16428","1646","22546","22548","22646","22726","23546","24546","26146","26426","26428","2646","30226","30228","3026","30846","32346","32356","32358","33046","33056","33058","33463","34513","34526","34546","34746","35546","36146","37546","38346","38426","38428","3846","40513","40526","40546","41546","43646","43735","44546","44835","45146","45426","45428","4546","47513","47526","47546","48325","4835","48363","48376","50546","51015","51046","51056","51058","51063","51113","51126","5113","51146","51166","51176","51226","51228","51235","5126","513","51346","51348","51385","51426","51428","51435","5146","51626","51628","51635","5166","51726","51728","51735","5176","51846","52213","52226","52228","52246","52248","52256","52258","5226","52273","5228","526","52646","52648","52685","52846","53426","53428","5346","54213","54226","54228","54246","54248","54256","54258","5426","54273","5428","546","54646","54648","54685","54846","56863","57226","57228","5726","57735","57846","58163","58426","58428","5846","67546","71046","71056","71058","71626","71726","71728","71735","7176","72513","72526","72546","72746","73176","73346","73356","73358","73426","73428","7346","73513","73526","73528","73546","73548","73556","73558","7356","73573","7358","73646","74213","74226","74228","74246","74248","74256","74258","7426","74273","7428","746","74646","74648","74685","74846","75113","75126","7513","75146","75166","75176","75213","75226","75228","75246","75248","75256","75258","7526","75273","7528","75346","75356","75358","75413","75426","75428","75446","75448","75456","75458","7546","75473","7548","75513","75526","75528","75546","75548","75556","75558","7556","75573","7558","756","75646","75648","75685","75713","75726","7573","75746","75766","75776","758","75846","75848","75885","76146","76426","76428","7646","80226","80228","8026","80846","82346","82356","82358","83046","83056","83058","83463","84513","84526","84546","84746","85546","86146","87546","88346","88426","88428","8846"],"4":["00512","00514","00516","00517","00717","04837","05112","05114","05116","05117","0512","0514","0516","0517","0717","07317","07512","07514","07516","07517","07572","07574","07576","07577","13512","13514","13516","13517","15117","15412","15414","15416","15417","15472","15474","15476","15477","16067","16117","26067","26117","32317","33017","33462","33464","33466","33467","34512","34514","34516","34517","34717","36067","37077","40512","40514","40516","40517","43367","43737","44837","45117","47512","47514","47516","47517","48327","48362","48364","48366","48367","4837","51017","51023","51028","51062","51064","51066","51067","51083","51088","51112","51114","51116","51117","5112","5114","5116","5117","512","51237","51353","51358","51387","514","51437","516","51637","517","51737","52212","52214","52216","52217","52272","52274","52276","52277","52653","52658","52687","54212","54214","54216","54217","54272","54274","54276","54277","54653","54658","54687","56167","56862","56864","56866","56867","57737","58162","58164","58166","58167","63367","71017","717","71737","72512","72514","72516","72517","72717","7317","73317","73512","73514","73516","73517","73572","73574","73576","73577","74212","74214","74216","74217","74272","74274","74276","74277","74653","74658","74687","75112","75114","75116","75117","7512","7514","7516","7517","75212","75214","75216","75217","75272","75274","75276","75277","75317","75412","75414","75416","75417","75472","75474","75476","75477","75512","75514","75516","75517","75572","75574","75576","75577","75653","75658","75687","75712","75714","75716","75717","7572","7574","7576","7577","75853","75858","75887","76067","76117","82317","83017","83462","83464","83466","83467","84512","84514","84516","84517","84717","86067","87077"],"6":["00483","04373","04483","0483","04832","05101","05123","05138","05143","05163","05173","05268","05468","05773","07173","07468","07568","07588","15468","15488","16468","22773","26468","28883","30268","31883","36036","36037","38468","43336","43337","4373","43732","44373","44483","4483","44832","45468","483","4832","48322","48336","48337","48358","48373","48383","48783","5101","51012","51031","51101","51123","51138","51143","51163","51173","51216","51217","5123","51232","51268","51273","51281","51311","51366","51367","5138","51382","51416","51417","5143","51432","51468","51473","51481","51616","51617","5163","51632","51668","51673","51681","51716","51717","5173","51732","51768","51773","51781","52268","52288","52611","52666","52667","5268","52682","53468","54268","54288","54611","54666","54667","5468","54682","57268","5773","57732","58468","58883","63336","63337","71273","71673","71716","71717","7173","71732","71768","71773","71781","73173","73468","73568","73588","74268","74288","74611","74666","74667","7468","74682","75101","75123","75138","75143","75163","75173","75268","75288","75468","75488","75568","75588","75611","75666","75667","7568","75682","75701","75723","75738","75743","75763","75773","75811","75866","75867","7588","75882","76468","78873","80268","81883","86036","86037","88468"],"7":["03603","04333","04833","05121","05136","05141","05161","05171","05266","05466","06333","07171","07466","07566","07586","08603","15466","15486","15603","15663","16466","16633","18833","26466","26633","30266","31133","32603","32803","33503","3603","36030","36033","38466","4333","43330","43333","43733","44333","44833","45466","48323","4833","48330","48333","48356","48371","51013","51121","51136","51141","51161","51171","5121","51210","51213","51233","51266","51303","5136","51360","51363","51383","5141","51410","51413","51433","51466","5161","51610","51613","51633","51666","5171","51710","51713","51733","51766","52266","52286","52603","5266","52660","52663","52683","53466","54266","54286","54603","5466","54660","54663","54683","56603","56663","57266","57733","58466","6333","63330","63333","63733","71233","71303","71363","7171","71710","71713","71733","71766","73171","73466","73566","73586","74266","74286","74603","7466","74660","74663","74683","75121","75136","75141","75161","75171","75266","75286","75466","75486","75566","75586","75603","7566","75660","75663","75683","75721","75736","75741","75761","75771","75803","7586","75860","75863","75883","76466","76633","78833","80266","81133","82603","82803","83503","8603","86030","86033","88466"],"0":["00510","0510","05103","05110","05128","05131","05148","05168","05178","05261","05461","07178","07461","07510","07561","07570","07581","13510","15410","15461","15470","15481","16461","26461","30261","33460","34510","38461","40510","45461","47510","48351","48360","48378","510","5103","51033","51060","5110","51103","51110","51128","51131","51148","51168","51178","51261","5128","51283","5131","51313","51461","5148","51483","51661","5168","51683","51761","5178","51783","52210","52261","52270","52281","5261","52613","53461","54210","54261","54270","54281","5461","54613","56860","57261","58160","58461","71761","7178","71783","72510","73178","73461","73510","73561","73570","73581","74210","74261","74270","74281","7461","74613","7510","75103","75110","75128","75131","75148","75168","75178","75210","75261","75270","75281","75410","75461","75470","75481","75510","75561","75570","75581","7561","75613","7570","75703","75710","75728","75731","75748","75768","75778","7581","75813","76461","80261","83460","84510","88461"],"8":["05102","05108","05135","05265","05465","07465","07565","07585","15465","15485","16465","26465","30265","38465","45465","48355","48381","48384","48387","5102","51020","51032","51038","5108","51080","51102","51108","51135","51265","51271","51274","51277","51282","51288","51312","51318","5135","51350","51465","51471","51474","51477","51482","51488","51665","51671","51674","51677","51682","51688","51765","51771","51774","51777","51782","51788","52265","52285","52612","52618","5265","52650","53465","54265","54285","54612","54618","5465","54650","57265","58465","71765","71771","71774","71777","71782","71788","73465","73565","73585","74265","74285","74612","74618","7465","74650","75102","75108","75135","75265","75285","75465","75485","75565","75585","75612","75618","7565","75650","75702","75708","75735","75812","75818","7585","75850","76465","80265","88465"],"1":["04838","05127","05147","05167","05177","07177","15888","16678","22888","25888","26678","27388","31178","35888","43738","44838","48328","48377","4838","48388","51018","51127","51147","51167","51177","51238","5127","51278","51388","51438","5147","51478","51638","5167","51678","51738","5177","51778","52688","54688","57388","57738","71738","7177","71778","73177","74688","75127","75147","75167","75177","75688","75727","75747","75767","75777","75888","76678","81178","85888"]},"digits":[4,5,6],"direct":["000","001","002","010","012","020","021","022","100","101","110","111","112","120","121","122","200","202","211","220","221","222"],"maps":{"000":["737","7327","7362","7364","7366","7367","26067","26117","38837","71512","71514","71516","71517","73017","73227","73262","73264","73266","73267","73342","73344","73346","73347","73352","73354","73356","73357","73367","73377","73462","73464","73466","73467","73553","73558","73587","73612","73614","73616","73617","73737","73813","73818","73837","73843","73848","73873","73878","74512","74514","74516","74517","74717","77837","78362","78364","78366","78367","88837"],"001":["22516","22714","26414"],"002":["22716","22717","26123","26416","26417","61367","66667"],"010":["23516"],"011":["773366"],"012":["34616","61366","66666"],"020":["367","36737"],"021":["366"],"022":["773","27358","28183","71337","77337"],"100":["23357","27364","30357","36347","77327"],"101":["36057","36727"],"102":["366616"],"110":["227","2227","2616","22227","22357","22616","26116"],"111":["736","7151","7326","7334","7335","7346","7361","7451","7836","01051","01341","22351","22541","22547","23351","25451","26421","26427","30351","32051","36051","36341","38051","38836","71051","71511","73051","73057","73226","73234","73235","73246","73261","73304","73305","73334","73335","73341","73351","73366","73376","73461","73516","73541","73547","73564","73565","73586","73606","73611","73714","73715","73721","73727","73736","73786","73836","74511","74886","77051","77751","77836","78361","82051","88051","88836"],"112":["22511","84816"],"120":["616"],"121":["23511","36736"],"122":["71336","77336"],"200":["7883","27366","27367","36367","77873","78383"],"201":["616616"],"202":["2773"],"210":["616366"],"211":["36366","78336"],"212":["6162611"],"220":["26112","26637","66883"],"221":["2611","22611","26036","26636"],"222":["73","732","3883","7322","7336","7337","7358","7373","7383","7783","8883","01673","01773","22773","26468","28883","36673","36773","38832","61673","68883","73222","73236","73237","73258","73273","73283","73306","73307","73336","73337","73362","73372","73511","73566","73567","73582","73601","73623","73638","73643","73663","73673","73716","73717","73732","73768","73773","73781","73832","73883","77373","77483","77832","78183","78883","86773","88832"]}};
+/*
+ * Offline Looma. One statement per line, with space-indented blocks.
+ * Expressions stay exact. The host supplies binary(op, left, right), which
+ * dispatches each arithmetic operation through the current Gibra rules.
+ */
+class LoomaNumber {
+  constructor(n, d = 1n) {
+    if (!d) throw Error("division by zero");
+    if (d < 0n) { n = -n; d = -d; }
+    let a = n < 0n ? -n : n, b = d;
+    while (b) [a, b] = [b, a % b];
+    this.n = n / a;
+    this.d = d / a;
+    const limit = 1n << 2048n;
+    if (this.n <= -limit || this.n >= limit || this.d >= limit) throw Error("number too large");
+  }
+
+  static literal(text) {
+    const [mantissa, exponent = "0"] = text.toLowerCase().split("e");
+    if (text.length > 80 || Math.abs(Number(exponent)) > 100)
+      throw Error("expected a decimal literal (max 80 characters, exponent ±100)");
+    const [whole, fraction = ""] = mantissa.split(".");
+    const scale = BigInt(exponent) - BigInt(fraction.length);
+    const n = BigInt(whole + fraction);
+    return scale < 0n ? new LoomaNumber(n, 10n ** -scale) : new LoomaNumber(n * 10n ** scale);
+  }
+
+  toString() {
+    if (this.d === 1n) return String(this.n);
+    const magnitude = this.n < 0n ? -this.n : this.n;
+    let remainder = magnitude % this.d, places = "";
+    while (remainder && places.length < 20) {
+      remainder *= 10n;
+      places += String(remainder / this.d);
+      remainder %= this.d;
+    }
+    if (remainder) return this.n + "/" + this.d;
+    return (this.n < 0n ? "-" : "") + (magnitude / this.d) + "." + places;
+  }
+}
+
+function offlinePrints(source, binary) {
+  if (typeof source !== "string" || new TextEncoder().encode(source).length > 8192)
+    throw Error("line 1: expected at most 8,192 UTF-8 bytes");
+
+  const zero = new LoomaNumber(0n), one = new LoomaNumber(1n);
+  const globals = new Map(), functions = new Map(), output = [];
+  let line = 1, steps = 10000, depth = 0, tokensLeft = 2048;
+  function tick(at) {
+    line = at;
+    if (--steps < 0) throw Error("execution exceeds 10,000 steps");
+  }
+
+  const reserved = new Set(("False None True and as assert async await break class continue def del " +
+    "elif else except finally for from global if import in is lambda nonlocal not or pass raise " +
+    "return try while with yield print range").split(" "));
+  const comparisons = new Map([
+    ["==", (a,b) => a === b], ["!=", (a,b) => a !== b],
+    ["<", (a,b) => a < b], ["<=", (a,b) => a <= b],
+    [">", (a,b) => a > b], [">=", (a,b) => a >= b]
+  ]);
+
+  // Parse one logical line. Each expression compiles to a closure accepting
+  // a local environment. Only the explicit operations below can run.
+  function parser(text) {
+    const pattern = /(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?|[_\p{ID_Start}]\p{ID_Continue}*|==|!=|<=|>=|\S/gu;
+    const tokens = text.match(pattern) || [];
+    tokensLeft -= tokens.length;
+    if (tokensLeft < 0) throw Error("too many tokens");
+    const at = line;
+    let i = 0;
+    const peek = () => tokens[i];
+    function take(s) {
+      if (peek() !== s) return false;
+      ++i;
+      return true;
+    }
+    function need(s) {
+      if (!take(s)) throw Error("expected '" + s + "'");
+    }
+    function done() {
+      if (peek() !== undefined) throw Error("unexpected token '" + peek() + "'");
+    }
+    function name() {
+      const t = tokens[i++];
+      if (!t || !/^[_\p{ID_Start}]\p{ID_Continue}*$/u.test(t) || reserved.has(t))
+        throw Error("expected a variable or function name");
+      return t.normalize("NFKC");
+    }
+    function list(read) {
+      need("(");
+      const items = [];
+      if (!take(")")) {
+        do { items.push(read()); } while (take(",") && peek() !== ")");
+        need(")");
+      }
+      return items;
+    }
+    function atom() {
+      if (take("(")) {
+        const value = expr();
+        need(")");
+        return value;
+      }
+      if (take("+")) return atom();
+      if (take("-")) {
+        const value = atom();
+        return env => compute("-", zero, value(env));
+      }
+      if (/^[0-9.]/.test(peek() || "") && peek() !== ".") {
+        const value = LoomaNumber.literal(tokens[i++]);
+        return () => { tick(at); return value; };
+      }
+      const id = name();
+      if (peek() === "(") {
+        const args = list(expr);
+        return env => {
+          tick(at);
+          const fn = functions.get(id);
+          if (!fn) throw Error("unknown function '" + id + "'");
+          if (args.length !== fn.params.length) throw Error(id + " expects " + fn.params.length + " arguments");
+          if (depth >= 32) throw Error("function calls exceed 32 levels");
+          const local = new Map(fn.params.map((p, j) => [p, args[j](env)]));
+          depth++;
+          const result = block(fn.body, local);
+          depth--;
+          if (!result) { line = at; throw Error(id + " finished without returning a number"); }
+          return result;
+        };
+      }
+      return env => {
+        tick(at);
+        const value = env.get(id) || globals.get(id);
+        if (!value) throw Error("unknown variable '" + id + "'");
+        return value;
+      };
+    }
+    function compute(op, left, right) {
+      tick(at);
+      return binary(op, left, right);
+    }
+    function chain(read, ops) {
+      let value = read();
+      while (ops.includes(peek())) {
+        const op = tokens[i++], left = value, right = read();
+        value = env => compute(op, left(env), right(env));
+      }
+      return value;
+    }
+    const term = () => chain(atom, ["*", "/"]);
+    const sum = () => chain(term, ["+", "-"]);
+    function expr() {
+      const first = sum(), checks = [];
+      while (comparisons.has(peek())) checks.push([comparisons.get(tokens[i++]), sum()]);
+      if (!checks.length) return first;
+      return env => {
+        tick(at);
+        let left = first(env);
+        for (const [check, read] of checks) {
+          const right = read(env);
+          if (!check(left.n * right.d, right.n * left.d)) return zero;
+          left = right;
+        }
+        return one;
+      };
+    }
+    return { take, need, done, name, list, expr };
+  }
+
+  const rows = [];
+  function scan() {
+    source.split(/\r\n?|\n/).forEach((raw, i) => {
+      const text = raw.split("#", 1)[0].trimEnd();
+      if (!text) return;
+      line = i + 1;
+      if (/^ *\t/.test(text)) throw Error("use spaces for indentation");
+      rows.push({at: line, indent: text.length - text.trimStart().length, text: text.trimStart()});
+    });
+  }
+  let pos = 0;
+  function suite(indent, inFunction) {
+    const body = [];
+    while (pos < rows.length && rows[pos].indent >= indent) {
+      const {at, indent: level, text} = rows[pos++];
+      line = at;
+      if (level !== indent) throw Error("unexpected indentation");
+      const p = parser(text);
+      function nested(fn = inFunction) {
+        p.need(":");
+        p.done();
+        if (!rows[pos] || rows[pos].indent <= indent) throw Error("expected an indented block");
+        return suite(rows[pos].indent, fn);
+      }
+      let execute;
+      if (p.take("def")) {
+        if (indent) throw Error("functions must be top-level");
+        const id = p.name(), params = p.list(p.name);
+        if (new Set(params).size !== params.length) throw Error("duplicate parameter");
+        const inner = nested(true);
+        execute = () => { functions.set(id, {params, body: inner}); };
+      } else if (p.take("return")) {
+        if (!inFunction) throw Error("return requires a function");
+        execute = p.expr();
+        p.done();
+      } else if (p.take("print")) {
+        const args = p.list(p.expr);
+        if (args.length !== 1) throw Error("use print(value)");
+        p.done();
+        execute = env => {
+          const value = args[0](env);
+          if (output.length >= 128) throw Error("output exceeds 128 numbers");
+          output.push(value.toString());
+        };
+      } else if (p.take("if")) {
+        const cases = [[p.expr(), nested()]];
+        while (rows[pos]?.indent === indent && /^(elif|else)\b/.test(rows[pos].text)) {
+          const branch = rows[pos++];
+          line = branch.at;
+          const sub = parser(branch.text);
+          const fallback = sub.take("else");
+          if (!fallback) sub.need("elif");
+          const condition = fallback ? () => one : sub.expr();
+          sub.need(":");
+          sub.done();
+          if (!rows[pos] || rows[pos].indent <= indent) throw Error("expected an indented block");
+          cases.push([condition, suite(rows[pos].indent, inFunction)]);
+          if (fallback) break;
+        }
+        execute = env => {
+          for (const [condition, inner] of cases)
+            if (condition(env).n) return block(inner, env);
+        };
+      } else if (p.take("for")) {
+        const id = p.name();
+        p.need("in");
+        p.need("range");
+        const args = p.list(p.expr);
+        if (!args.length || args.length > 3) throw Error("range expects 1 to 3 arguments");
+        const inner = nested();
+        execute = env => {
+          const values = args.map(read => read(env));
+          if (values.some(x => x.d !== 1n)) throw Error("range expects integers");
+          const [start, stop, by = 1n] = (values.length === 1 ? [zero, ...values] : values).map(x => x.n);
+          if (!by) throw Error("range step cannot be zero");
+          const past = x => by > 0n ? x >= stop : x <= stop;
+          if (!past(start + 1000n * by)) throw Error("range exceeds 1,000 iterations");
+          for (let i = start; !past(i); i += by) {
+            env.set(id, new LoomaNumber(i));
+            const result = block(inner, env);
+            if (result) return result;
+          }
+        };
+      } else {
+        const id = p.name();
+        p.need("=");
+        const value = p.expr();
+        p.done();
+        execute = env => { env.set(id, value(env)); };
+      }
+      body.push({at, execute});
+    }
+    return body;
+  }
+
+  function block(body, env) {
+    for (const {at, execute} of body) {
+      tick(at);
+      const result = execute(env);
+      if (result) return result;
+    }
+  }
+  try {
+    scan();
+    block(suite(0, false), globals);
+    return output;
+  } catch (error) {
+    const reason = error instanceof RangeError ? "program is too deeply nested" : error.message;
+    throw Error("line " + line + ": " + reason);
+  }
+}
+
+/*
+ * Exact arithmetic using Gibra maps. A key like "120" means 0 → 1,
+ * 1 → 2, 2 → 0. The host's apply(key, trit) actually runs the word.
+ *
+ * Compile two tiny lookup tables for each possible multiplier and offset.
+ * Each pair maps one input trit to the result trit and its carry or borrow.
+ * Negative totals occur only in subtraction, where the borrow is positive.
+ */
+const tritMaps = new Map();
+for (const m of [1, 2]) {
+  for (let offset = m === 1 ? -3 : 0; offset <= 4; offset++) {
+    const totals = [0, 1, 2].map(x => m * x + offset);
+    const digit = totals.map(v => ((v % 3) + 3) % 3).join("");
+    const carry = totals.map(v => Math.abs(Math.floor(v / 3))).join("");
+    tritMaps.set(m + ":" + offset, [digit, carry]);
+  }
+}
+
+function calculate(op, a, b, apply) {
+  const abs = n => n < 0n ? -n : n;
+  const trits = n => Array.from(abs(n).toString(3), Number).reverse();
+  // Place-value conversion only. All digit results have already been computed.
+  const pack = digits => digits.reduceRight((n, trit) => 3n * n + BigInt(trit), 0n);
+
+  function combine(x, y) {
+    if (x === 0n) return y;
+    if (y === 0n) return x;
+    if (abs(x) < abs(y)) [x, y] = [y, x];
+    const subtract = (x < 0n) !== (y < 0n);
+    const left = trits(x), right = trits(y), result = [];
+    let carry = 0;
+    for (let i = 0; i < left.length; i++) {
+      const offset = (right[i] ?? 0) + carry;
+      const [low, high] = tritMaps.get("1:" + (subtract ? -offset : offset));
+      result.push(apply(low, left[i]));
+      carry = apply(high, left[i]);
+    }
+    if (subtract && carry) throw Error("unexpected final borrow");
+    if (carry) result.push(carry);
+    return x < 0n ? -pack(result) : pack(result);
+  }
+
+  function multiply(x, y) {
+    if (x === 0n || y === 0n) return 0n;
+    if (abs(x) === 1n) return x < 0n ? -y : y;
+    if (abs(y) === 1n) return y < 0n ? -x : x;
+    let left = trits(x), right = trits(y);
+    if (left.length < right.length) [left, right] = [right, left];
+    if (left.length * right.length > 37500)
+      throw Error("multiplication exceeds 37,500 trit pairs");
+    const result = Array(left.length + right.length).fill(0);
+    // Multiply one row at a time. Prior results are folded into each offset.
+    for (const [i, m] of right.entries()) {
+      if (!m) continue;
+      let carry = 0;
+      for (const [j, t] of left.entries()) {
+        const [low, high] = tritMaps.get(m + ":" + (result[i + j] + carry));
+        result[i + j] = apply(low, t);
+        carry = apply(high, t);
+      }
+      result[i + left.length] = carry;
+    }
+    return (x < 0n) !== (y < 0n) ? -pack(result) : pack(result);
+  }
+
+  // Signs, reduction and formatting belong to the host. Division is exact
+  // rational division, so no precision is lost for repeating decimals.
+  if (op === "+" || op === "-") {
+    const y = op === "-" ? -b.n : b.n;
+    if (a.d === b.d) return new LoomaNumber(combine(a.n, y), a.d);
+    const n = combine(multiply(a.n, b.d), multiply(y, a.d));
+    return new LoomaNumber(n, multiply(a.d, b.d));
+  }
+  if (op === "*") return new LoomaNumber(multiply(a.n, b.n), multiply(a.d, b.d));
+  if (op === "/") {
+    if (b.n === 0n) throw Error("division by zero");
+    return new LoomaNumber(multiply(a.n, b.d), multiply(a.d, b.n));
+  }
+  throw Error("unknown arithmetic operation");
+}
+
+// The arithmetic operator is decoded from the terminal mark.
+// The digit arithmetic below uses the same table and the same word library.
+const random = new Uint32Array(1024);
+let index = random.length;
+function pick(list) {
+  if(list.length === 1) return list[0];
+  const cap = 4294967296 - (4294967296 % list.length);
+  let value;
+  do {
+    if(index === random.length) {
+      crypto.getRandomValues(random);
+      index = 0;
+    }
+    value = random[index++];
+  } while(value >= cap);
+  return list[value % list.length];
+}
+const decode = new Map(Object.entries(book.opcodes).map(([op,s])=>[s,op]));
+const spell = word => Array.from(word, i => draw.marks[i]).join(" ");
+function walk(state, word, path) {
+  for(const i of word) {
+    state = pick(draw.rules[state][i]);
+    if(path) path.push(draw.marks[state]);
+  }
+  return state;
+}
+const loops = (book.groups[draw.origin] || []).filter(w => w.length === 5);
+globalThis.loomaRun = function(source, padding=0) {
+  if(!Number.isInteger(padding) || padding < 0 || padding > 64 || (padding && !loops.length))
+    throw Error("Padding needs 0 to 64 five-mark returns available in this draw.");
+  const trace = [];
+  let total = 0, calls = 0;
+  function binary(op, a, b) {
+    const group = book.groups[book.opcodes[op]];
+    const chosen = Array.from({length:padding}, () => pick(loops)).join("") + pick(group);
+    const choices = BigInt(group.length) * (BigInt(loops.length) ** BigInt(padding));
+    const path = [draw.marks[draw.origin]];
+    const end = walk(draw.origin, chosen, path);
+    const keyOp = decode.get(end);
+    if(!keyOp) throw Error("word ended outside the instruction set");
+    const before = calls;
+    let example = null;
+    function apply(key, input) {
+      if(++calls > 150000) throw Error("program exceeds 150,000 digit operations");
+      const word = pick(book.maps[key]);
+      const output = book.digits.indexOf(walk(book.digits[input], word));
+      if(output < 0) throw Error("invalid digit endpoint");
+      if(!example) example = {key, input, output, word:spell(word)};
+      return output;
+    }
+    const v = calculate(keyOp, a, b, apply);
+    ++total;
+    if(trace.length < 100) trace.push({
+      left:String(a), op:keyOp, right:String(b), result:String(v), word:spell(chosen),
+      path, choices:String(choices), label:draw.marks[end], digitCalls:calls-before, example
+    });
+    return v;
+  }
+  const outputs = offlinePrints(source,binary);
+  return {outputs, trace, total};
+};
+
+})();
+</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const expression = byId('expression'), code = byId('code'), which = byId('which');
+let codeMode = false, finished = false, serial = 0, current = null, previous = null;
+const setText = (id, text) => { byId(id).textContent = text; };
+const symbol = op => ({ '*':'×', '/':'÷', '-':'−' }[op] || op);
+const formula = t => t.left + ' ' + symbol(t.op) + ' ' + t.right + ' = ' + t.result;
+
+async function evaluate(source) {
+  const padding = Number(byId('loops').value);
+  if (typeof globalThis.loomaRun === 'function') return globalThis.loomaRun(source, padding);
+  if (location.protocol === 'file:') {
+    throw new Error('From the project folder, run python3 -m looma serve and open the local address it prints.');
+  }
+  const res = await fetch('/run', {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({source, padding})
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) throw new Error(data.error || 'Unable to run this program.');
+  return data;
+}
+
+function sourceText() {
+  if (codeMode) return code.value;
+  const raw = expression.value.trim().replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+  if (!raw) throw new Error('Enter an expression first.');
+  if (!/^[0-9. ()+*/-]+$/.test(raw)) {
+    throw new Error('Use numbers, decimal points, parentheses and the four operators. For variables, open Program.');
+  }
+  return 'print(' + raw + ')';
+}
+
+function inspect() {
+  const i = which.selectedIndex;
+  if (!current || i < 0) return;
+  const t = current.trace[i], old = previous?.trace[i];
+  setText('formula', formula(t));
+  setText('word', t.word);
+  const choices = BigInt(t.choices);
+  setText('count', choices.toLocaleString('en-US') + (choices === 1n ? ' possible word' : ' possible words'));
+  setText('label', 'Last mark   ' + t.label + '     →     ' + symbol(t.op));
+  byId('previous').hidden = !old;
+  if (old) {
+    setText('comparison', old.word === t.word ? 'Previous draw · same word' : 'Previous draw · different word');
+    setText('oldword', old.word);
+  }
+  byId('digitDetails').hidden = !t.example;
+  if (t.example) {
+    const d = t.example;
+    setText('digitCalls', 'Inspect the digit work · ' + t.digitCalls + ' calls');
+    setText('digitExample', 'The first digit word is ' + d.word +
+      '. Its rule ' + d.key + ' gives the outputs for 0, 1 and 2 in that order. Here ' +
+      d.input + ' becomes ' + d.output + '. Each column uses a second word for the carry or borrow.');
+  }
+  const path = byId('path');
+  path.replaceChildren();
+  for (const mark of t.path) {
+    const node = document.createElement('span'), value = document.createElement('b');
+    value.textContent = mark;
+    node.append(value);
+    path.append(node);
+  }
+}
+
+function render(data, source) {
+  const outputs = data.outputs.map(String);
+  const answer = outputs.at(-1) ?? '—';
+  if (codeMode) setText('programOut', outputs.join('\n') || 'No printed output.');
+  else {
+    setText('answer', answer);
+    byId('answer').classList.toggle('long', answer.length > 9);
+    finished = true;
+  }
+  previous = current?.source === source ? current : null;
+  current = {...data, source, outputs};
+  const selected = previous ? which.selectedIndex : 0;
+  const n = data.total ?? data.trace.length;
+  let status = n === 0 ? 'This run used no arithmetic operations.' :
+    n + (n === 1 ? ' operation' : ' operations') + (n > data.trace.length ? ' · Showing ' + data.trace.length : '');
+  if (previous) {
+    const same = JSON.stringify(previous.outputs) === JSON.stringify(outputs);
+    status += same ? ' · Same output as last run' : ' · Output changed';
+  }
+  setText('status', status);
+  byId('details').hidden = !data.trace.length;
+  byId('digitDetails').hidden = true;
+  which.replaceChildren();
+  data.trace.forEach((t,i) => which.add(new Option((i+1) + '  ·  ' + formula(t), String(i))));
+  if (data.trace.length) {
+    which.selectedIndex = selected >= 0 && selected < data.trace.length ? selected : 0;
+    inspect();
+  }
+}
+
+function busy(value) {
+  for (const id of ['equals','runCode','rerun']) byId(id).disabled = value;
+}
+
+async function run() {
+  const request = ++serial;
+  busy(true);
+  byId('alert').hidden = true;
+  byId('details').hidden = true;
+  byId('digitDetails').hidden = true;
+  setText('status', 'Running…');
+  setText('sent','');
+  setText(codeMode ? 'programOut' : 'answer', '…');
+  try {
+    const source = sourceText();
+    setText('sent', source);
+    const data = await evaluate(source);
+    if (request !== serial) return;
+    if (data.error) throw new Error(data.error);
+    render(data, source);
+  } catch (e) {
+    if (request !== serial) return;
+    setText('alert', e.message);
+    byId('alert').hidden = false;
+    setText(codeMode ? 'programOut' : 'answer', '—');
+    setText('status', 'No trace available for this run.');
+    finished = false;
+  } finally {
+    if (request === serial) busy(false);
+  }
+}
+
+function edited() {
+  serial++;
+  busy(false);
+  finished = false;
+  byId('alert').hidden = true;
+  byId('details').hidden = true;
+  byId('digitDetails').hidden = true;
+  setText('status','Run to see the new trace.');
+  setText(codeMode ? 'programOut' : 'answer', '—');
+  try { setText('sent', sourceText()); } catch { setText('sent',''); }
+}
+
+function press(key) {
+  if (key === 'run') { run(); return; }
+  if (key === 'clear') expression.value = '';
+  else if (key === 'erase') {
+    const end = expression.selectionEnd, start = expression.selectionStart;
+    expression.setRangeText('', Math.max(0,start === end ? start - 1 : start), end, 'end');
+  } else {
+    if (finished && /[0-9.(]/.test(key)) expression.value = '';
+    else if (finished && /[+×÷−]/.test(key)) {
+      const answer = byId('answer').textContent;
+      expression.value = answer.includes('/') ? '(' + answer + ')' : answer;
+    }
+    if (expression.value.length < expression.maxLength) expression.setRangeText(key, expression.selectionStart, expression.selectionEnd, 'end');
+  }
+  edited();
+  expression.focus({preventScroll:true});
+}
+
+function switchMode(isCode) {
+  if (codeMode === isCode) return;
+  codeMode = isCode;
+  byId('calculator').hidden = isCode;
+  byId('program').hidden = !isCode;
+  byId('calcMode').setAttribute('aria-pressed', String(!isCode));
+  byId('codeMode').setAttribute('aria-pressed', String(isCode));
+  edited();
+  run();
+}
+byId('keys').addEventListener('click', e => { const key = e.target.closest('button')?.dataset.key; if (key) press(key); });
+byId('calcMode').onclick = () => switchMode(false);
+byId('codeMode').onclick = () => switchMode(true);
+byId('rerun').onclick = byId('runCode').onclick = run;
+expression.oninput = code.oninput = edited;
+expression.onpointerdown = () => { finished = false; };
+which.onchange = inspect;
+byId('loops').onchange = run;
+document.addEventListener('keydown', e => {
+  if (codeMode) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target === which || e.target === byId('loops')) return;
+  if (e.key === 'Enter' && e.target.tagName === 'BUTTON') return;
+  if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); run(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); press('clear'); return; }
+  if (e.key === 'Backspace' && e.target !== expression) { e.preventDefault(); press('erase'); return; }
+  if (/^[0-9.()+*/-]$/.test(e.key) && (e.target !== expression || finished)) {
+    e.preventDefault(); press(symbol(e.key));
+  }
+});
+expression.setSelectionRange(expression.value.length,expression.value.length);
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+def magnitude(x):
+    if x < 0:
+        return -x
+    return x
+
+start = -4
+for i in range(9):
+    print(magnitude(start + i))

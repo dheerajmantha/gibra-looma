@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Looma · Gibra calculator</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f5f4ed;--ink:#142f2b;--green:#046449;--line:#d5dbd3;--dim:#526860;--tint:#e3f2e8;--lime:#d5f47e;--mono:'SFMono-Regular',Consolas,'DejaVu Sans Mono',monospace;--glyph:'DejaVu Sans','Noto Sans Devanagari','Noto Sans CJK SC',sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Lato,system-ui,sans-serif}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;border-radius:10px;background:transparent;padding:9px 14px;font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ed8943;outline-offset:2px}
+button:disabled{opacity:.58;cursor:wait}
+button:active{transform:translateY(1px)}
+h1,h2,p{margin:0}
+main{width:min(1070px,94%);margin:auto;padding:24px 0 32px}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:0 0 18px;border-bottom:1px solid #bccac0}
+.logo{display:flex;align-items:center;gap:10px;font:700 29px/1 Georgia,serif;letter-spacing:-1px}
+.mode{background:#e6e9df;padding:4px;border-radius:12px;display:flex;gap:3px}
+.mode button{font-size:14px;padding:9px 18px;border-radius:9px;color:var(--dim)}
+.mode button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px #13362d1a}
+.mode button:hover{color:var(--green)}
+.intro{padding:22px 0}
+h1{font:500 clamp(29px,4vw,43px)/1.13 Georgia,serif;letter-spacing:-1.3px}
+.intro p{margin-top:7px;color:var(--dim)}
+.workspace{display:grid;grid-template-columns:minmax(310px,.87fr) minmax(0,1.18fr);align-items:start;gap:19px}
+.card{border-radius:20px;border:1px solid var(--line);background:#fff;min-width:0;overflow:hidden}
+.eyebrow{font:700 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:1px}
+.screen{background:#133a32;color:#fff;padding:20px 23px 16px}
+.screen .eyebrow{color:#bedbcc}
+.screen input{color:#f4fff8;width:100%;font:19px/1.5 var(--mono);padding:7px 0 6px;background:transparent;border:0;border-bottom:1px solid #447066;text-align:right;border-radius:0}
+.screen input::placeholder{color:#c5d8d2}
+.screen output{color:var(--lime);font:500 48px/1.22 var(--mono);display:block;text-align:right;overflow:auto;white-space:nowrap;padding-top:9px;min-height:68px}
+.screen output.long{font-size:28px;padding-top:22px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:16px}
+.keys button{font:600 21px/1.15 Lato,system-ui,sans-serif;padding:14px 5px;min-height:53px;background:#f2f4ef;border:1px solid #ecefe8}
+.keys .op{color:var(--green);background:#dff2e6;border-color:#d5eadf;font-size:24px}
+.keys .clear{background:#ffebd9;color:#9c3f0c;border-color:#fae5d4;font-size:17px}
+.keys button:hover{filter:brightness(.95)}
+.keys .equals,.primary{color:#fff;background:var(--green);border-color:var(--green)}
+.keys .equals:hover,.primary:hover{background:#024d39}
+kbd,code{font:13px/1.5 var(--mono)}
+.hint{font-size:13px;color:var(--dim);margin:0 18px 15px}
+#program{padding:16px}
+#program textarea{width:100%;resize:vertical;min-height:220px;display:block;border:0;border-radius:12px;background:#133a32;color:#e8ffd4;padding:15px 13px;font:14px/1.75 var(--mono);tab-size:4;margin:12px 0}
+#program .hint{margin:0}
+#programOut{white-space:pre-wrap;overflow-wrap:anywhere;display:block;font:19px/1.45 var(--mono);max-height:175px;overflow:auto;min-height:54px;padding:10px 0;color:var(--green)}
+#program .out{border-top:1px solid var(--line);margin-top:15px;padding-top:14px}
+#alert{background:#fff0e1;color:#8d350e;padding:14px 17px;overflow-wrap:anywhere;font-size:15px}
+.trace{padding:22px 24px}
+h2{font:700 22px/1.2 Lato,system-ui,sans-serif;letter-spacing:-.5px}
+#rerun{color:var(--green);background:var(--tint);display:flex;align-items:center;gap:7px;font-size:14px;padding:10px 14px}
+#rerun:hover{background:#c9ebd6}
+.dim{color:var(--dim);font-size:14px}
+#status{margin:9px 0 17px}
+.operations{border-top:1px solid var(--line);padding-top:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.operations select{border-radius:7px;background:#fff;border:1px solid #c7d1cb;max-width:100%;min-width:0;width:auto;font:14px var(--mono);padding:9px;flex:1}
+#formula{font:600 clamp(19px,2.1vw,25px)/1.4 var(--mono);overflow-wrap:anywhere;margin-top:13px}
+.instructions{margin:15px 0;background:#eff6ef;padding:16px;border-radius:13px}
+.instructions .eyebrow{color:var(--green)}
+#count{font-size:13px;color:var(--green);font-weight:bold}
+.glyph{font:19px/1.6 var(--glyph);overflow-wrap:anywhere}
+#word{margin-top:8px;color:#0a523f;word-spacing:6px;font-size:23px}
+#label{overflow-wrap:anywhere;font:12px/1.45 var(--mono);margin-top:9px;color:#375e50}
+#previous{padding-top:10px;border-top:1px solid #c7ddcc;margin-top:12px}
+#oldword{color:#50695d;word-spacing:5px;font-size:17px;margin-top:4px}
+#path{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 12px;font:18px/1.4 var(--glyph)}
+#path span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#path span+span::before{content:'→';color:#75978a;font:15px var(--glyph)}
+#path b{font-weight:400;padding:6px 9px;border-radius:7px;background:#f2f1ea}
+#path span:first-child b{background:#ffe8c6}
+#path span:last-child b{background:var(--lime)}
+#sourceBox{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+#sent{display:block;font:14px/1.6 var(--mono);margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto}
+footer{font-size:13px;color:var(--dim);margin:18px 2px 0}
+@media(max-width:820px){main{width:min(94%,590px);padding-top:16px}.workspace{grid-template-columns:1fr;gap:14px}.intro{padding:18px 0}.keys{gap:7px;padding:12px}.keys button{padding:10px 5px;min-height:47px}.screen{padding:14px 18px 11px}.screen output{font-size:40px;min-height:60px}.trace{padding:17px}}
+@media(max-width:440px){.mode button{padding:8px 10px;font-size:13px}.logo{font-size:24px;gap:5px}.logo svg{width:29px}header{padding-bottom:13px}.intro p{font-size:15px}.instructions{padding:12px}.flex{gap:7px}.operations{align-items:flex-start;flex-direction:column}.operations select{width:100%}.trace{padding:15px}#word{font-size:20px}#rerun{padding:8px 11px}}
+#count{overflow-wrap:anywhere;max-width:100%;font-variant-numeric:tabular-nums}
+#path,#word,#oldword{max-height:150px;overflow:auto}
+#loopOptions{border-top:1px solid var(--line);margin:0 16px;padding:14px 0 16px}
+#loopOptions select{border:1px solid var(--line);border-radius:7px;background:white;padding:5px 9px}
+#loopOptions p{font-size:13px;margin-top:7px}
+</style>
+</head>
+<body>
+<main>
+<header class="flex">
+  <div class="logo"><svg viewBox="0 0 40 36" width="39" height="36" fill="none" aria-hidden="true">
+    <path d="M4 6C22 6 18 30 36 30M4 30C22 30 18 6 36 6" stroke="#046449" stroke-width="6" stroke-linecap="round"/>
+    <path d="M4 18H36" stroke="#e47734" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="18" r="4" fill="#133a32"/>
+  </svg>Looma</div>
+  <nav class="mode" aria-label="Workspace"><button id="calcMode" aria-pressed="true">Calculator</button><button id="codeMode" aria-pressed="false">Program</button></nav>
+</header>
+<div class="intro">
+  <h1>Different paths, same answer.</h1>
+  <p>Run a calculation twice to compare the words that Gibra chooses for each operation.</p>
+</div>
+<div class="workspace">
+  <section class="card" aria-label="Looma workspace">
+    <div id="calculator">
+      <div class="screen">
+        <label class="eyebrow" for="expression">Expression</label>
+        <input id="expression" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="500" value="(12 + 9) × 2" placeholder="6 × 7">
+        <output id="answer" for="expression" aria-label="Result">…</output>
+      </div>
+      <div class="keys" id="keys">
+        <button class="clear" data-key="clear" aria-label="Clear">AC</button>
+        <button data-key="(">(</button><button data-key=")">)</button>
+        <button class="op" data-key="÷" aria-label="Divide">÷</button>
+        <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+        <button class="op" data-key="×" aria-label="Multiply">×</button>
+        <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+        <button class="op" data-key="−" aria-label="Subtract">−</button>
+        <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+        <button class="op" data-key="+" aria-label="Add">+</button>
+        <button data-key="0">0</button><button data-key=".">.</button>
+        <button data-key="erase" aria-label="Backspace">⌫</button>
+        <button class="equals" id="equals" data-key="run" aria-label="Calculate">=</button>
+      </div>
+      <p class="hint">Type an expression or use the keys. Press Enter to run.</p>
+    </div>
+    <div id="program" hidden>
+      <div class="flex"><label for="code" class="eyebrow">Looma source</label><button class="primary" id="runCode">Run program</button></div>
+      <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="8">def total(price, quantity):
+    return price * quantity
+
+print(total(6, 7))</textarea>
+      <p class="hint">Press Ctrl or ⌘ and Enter to run. Use print() to display a number.</p>
+      <div class="out"><label class="eyebrow" for="programOut">Output</label><output id="programOut" for="code"></output></div>
+    </div>
+    <div id="loopOptions">
+      <div class="flex">
+        <label for="loops" class="eyebrow">Extra loops per operation</label>
+        <select id="loops"><option value="0">None</option><option value="1">1 loop</option><option value="4">4 loops</option><option value="16">16 loops</option><option value="32">32 loops</option></select>
+      </div>
+      <p class="dim">Each loop adds five marks and returns to the start. Try increasing the number of possible words.</p>
+    </div>
+    <div id="alert" role="alert" hidden></div>
+  </section>
+  <section class="card trace" aria-label="Execution details">
+    <div class="flex"><h2>Gibra trace</h2>
+      <button id="rerun"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7a6.3 6.3 0 1 0 0 4M15 2v5h-5"/></svg>Run again</button>
+    </div>
+    <div id="status" class="dim" role="status">Running the example…</div>
+    <div id="details" hidden>
+      <div class="operations"><label class="eyebrow" for="which">Operation</label><select id="which"></select></div>
+      <div id="formula"></div>
+      <div class="instructions">
+        <div class="flex"><span class="eyebrow">Chosen word</span><span id="count"></span></div>
+        <div class="glyph" id="word"></div><div id="label"></div>
+        <div id="previous" hidden>
+          <div class="eyebrow" id="comparison"></div><div class="glyph" id="oldword"></div>
+        </div>
+      </div>
+      <div class="eyebrow">Path through the marks</div>
+      <div id="path"></div>
+      <p class="dim">The last mark selects the operation. Each new run can take a different path.</p>
+    </div>
+    <details style="margin-top:14px" id="digitDetails" hidden>
+      <summary style="cursor:pointer;color:var(--green);font-weight:bold" id="digitCalls"></summary>
+      <p class="dim" style="margin-top:8px" id="digitExample"></p>
+    </details>
+    <div id="sourceBox"><span class="eyebrow">Looma source</span><code id="sent"></code></div>
+  </section>
+</div>
+<footer>Looma chooses among equivalent Gibra words. A fresh draw can pick the same word again. Exact results with repeating decimals appear as fractions.</footer>
+<noscript>Enable JavaScript to use the calculator.</noscript>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const expression = byId('expression'), code = byId('code'), which = byId('which');
+let codeMode = false, finished = false, serial = 0, current = null, previous = null;
+const setText = (id, text) => { byId(id).textContent = text; };
+const symbol = op => ({ '*':'×', '/':'÷', '-':'−' }[op] || op);
+const formula = t => t.left + ' ' + symbol(t.op) + ' ' + t.right + ' = ' + t.result;
+
+async function evaluate(source) {
+  const padding = Number(byId('loops').value);
+  if (typeof globalThis.loomaRun === 'function') return globalThis.loomaRun(source, padding);
+  if (location.protocol === 'file:') {
+    throw new Error('From the project folder, run python3 -m looma serve and open the local address it prints.');
+  }
+  const res = await fetch('/run', {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({source, padding})
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) throw new Error(data.error || 'Unable to run this program.');
+  return data;
+}
+
+function sourceText() {
+  if (codeMode) return code.value;
+  const raw = expression.value.trim().replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+  if (!raw) throw new Error('Enter an expression first.');
+  if (!/^[0-9. ()+*/-]+$/.test(raw)) {
+    throw new Error('Use numbers, decimal points, parentheses and the four operators. For variables, open Program.');
+  }
+  return 'print(' + raw + ')';
+}
+
+function inspect() {
+  const i = which.selectedIndex;
+  if (!current || i < 0) return;
+  const t = current.trace[i], old = previous?.trace[i];
+  setText('formula', formula(t));
+  setText('word', t.word);
+  const choices = BigInt(t.choices);
+  setText('count', choices.toLocaleString('en-US') + (choices === 1n ? ' possible word' : ' possible words'));
+  setText('label', 'Last mark   ' + t.label + '     →     ' + symbol(t.op));
+  byId('previous').hidden = !old;
+  if (old) {
+    setText('comparison', old.word === t.word ? 'Previous draw · same word' : 'Previous draw · different word');
+    setText('oldword', old.word);
+  }
+  byId('digitDetails').hidden = !t.example;
+  if (t.example) {
+    const d = t.example;
+    setText('digitCalls', 'Inspect the digit work · ' + t.digitCalls + ' calls');
+    setText('digitExample', 'The first digit word is ' + d.word +
+      '. Its rule ' + d.key + ' gives the outputs for 0, 1 and 2 in that order. Here ' +
+      d.input + ' becomes ' + d.output + '. Each column uses a second word for the carry or borrow.');
+  }
+  const path = byId('path');
+  path.replaceChildren();
+  for (const mark of t.path) {
+    const node = document.createElement('span'), value = document.createElement('b');
+    value.textContent = mark;
+    node.append(value);
+    path.append(node);
+  }
+}
+
+function render(data, source) {
+  const outputs = data.outputs.map(String);
+  const answer = outputs.at(-1) ?? '—';
+  if (codeMode) setText('programOut', outputs.join('\n') || 'No printed output.');
+  else {
+    setText('answer', answer);
+    byId('answer').classList.toggle('long', answer.length > 9);
+    finished = true;
+  }
+  previous = current?.source === source ? current : null;
+  current = {...data, source, outputs};
+  const selected = previous ? which.selectedIndex : 0;
+  const n = data.total ?? data.trace.length;
+  let status = n === 0 ? 'This run used no arithmetic operations.' :
+    n + (n === 1 ? ' operation' : ' operations') + (n > data.trace.length ? ' · Showing ' + data.trace.length : '');
+  if (previous) {
+    const same = JSON.stringify(previous.outputs) === JSON.stringify(outputs);
+    status += same ? ' · Same output as last run' : ' · Output changed';
+  }
+  setText('status', status);
+  byId('details').hidden = !data.trace.length;
+  byId('digitDetails').hidden = true;
+  which.replaceChildren();
+  data.trace.forEach((t,i) => which.add(new Option((i+1) + '  ·  ' + formula(t), String(i))));
+  if (data.trace.length) {
+    which.selectedIndex = selected >= 0 && selected < data.trace.length ? selected : 0;
+    inspect();
+  }
+}
+
+function busy(value) {
+  for (const id of ['equals','runCode','rerun']) byId(id).disabled = value;
+}
+
+async function run() {
+  const request = ++serial;
+  busy(true);
+  byId('alert').hidden = true;
+  byId('details').hidden = true;
+  byId('digitDetails').hidden = true;
+  setText('status', 'Running…');
+  setText('sent','');
+  setText(codeMode ? 'programOut' : 'answer', '…');
+  try {
+    const source = sourceText();
+    setText('sent', source);
+    const data = await evaluate(source);
+    if (request !== serial) return;
+    if (data.error) throw new Error(data.error);
+    render(data, source);
+  } catch (e) {
+    if (request !== serial) return;
+    setText('alert', e.message);
+    byId('alert').hidden = false;
+    setText(codeMode ? 'programOut' : 'answer', '—');
+    setText('status', 'No trace available for this run.');
+    finished = false;
+  } finally {
+    if (request === serial) busy(false);
+  }
+}
+
+function edited() {
+  serial++;
+  busy(false);
+  finished = false;
+  byId('alert').hidden = true;
+  byId('details').hidden = true;
+  byId('digitDetails').hidden = true;
+  setText('status','Run to see the new trace.');
+  setText(codeMode ? 'programOut' : 'answer', '—');
+  try { setText('sent', sourceText()); } catch { setText('sent',''); }
+}
+
+function press(key) {
+  if (key === 'run') { run(); return; }
+  if (key === 'clear') expression.value = '';
+  else if (key === 'erase') {
+    const end = expression.selectionEnd, start = expression.selectionStart;
+    expression.setRangeText('', Math.max(0,start === end ? start - 1 : start), end, 'end');
+  } else {
+    if (finished && /[0-9.(]/.test(key)) expression.value = '';
+    else if (finished && /[+×÷−]/.test(key)) {
+      const answer = byId('answer').textContent;
+      expression.value = answer.includes('/') ? '(' + answer + ')' : answer;
+    }
+    if (expression.value.length < expression.maxLength) expression.setRangeText(key, expression.selectionStart, expression.selectionEnd, 'end');
+  }
+  edited();
+  expression.focus({preventScroll:true});
+}
+
+function switchMode(isCode) {
+  if (codeMode === isCode) return;
+  codeMode = isCode;
+  byId('calculator').hidden = isCode;
+  byId('program').hidden = !isCode;
+  byId('calcMode').setAttribute('aria-pressed', String(!isCode));
+  byId('codeMode').setAttribute('aria-pressed', String(isCode));
+  edited();
+  run();
+}
+byId('keys').addEventListener('click', e => { const key = e.target.closest('button')?.dataset.key; if (key) press(key); });
+byId('calcMode').onclick = () => switchMode(false);
+byId('codeMode').onclick = () => switchMode(true);
+byId('rerun').onclick = byId('runCode').onclick = run;
+expression.oninput = code.oninput = edited;
+expression.onpointerdown = () => { finished = false; };
+which.onchange = inspect;
+byId('loops').onchange = run;
+document.addEventListener('keydown', e => {
+  if (codeMode) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target === which || e.target === byId('loops')) return;
+  if (e.key === 'Enter' && e.target.tagName === 'BUTTON') return;
+  if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); run(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); press('clear'); return; }
+  if (e.key === 'Backspace' && e.target !== expression) { e.preventDefault(); press('erase'); return; }
+  if (/^[0-9.()+*/-]$/.test(e.key) && (e.target !== expression || finished)) {
+    e.preventDefault(); press(symbol(e.key));
+  }
+});
+expression.setSelectionRange(expression.value.length,expression.value.length);
+run();
+</script>
+</body>
+</html>

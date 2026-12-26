@@ -1,0 +1,8 @@
+# Run with python3 -m looma run examples/calculator.looma --trace
+def total(price, quantity):
+    return price * quantity
+
+print(total(6, 7))
+print((12 + 9) * 2)
+print(0.1 + 0.2)
+print(10 / 3)
